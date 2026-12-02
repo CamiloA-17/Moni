@@ -37,7 +37,9 @@ function App(){
   const [search,setSearch]=useState('');
   const [dueEdits,setDueEdits]=useState<Record<string,string>>({});
   const [toast,setToast]=useState<{text:string;error:boolean}|null>(null);
+  const [installPrompt,setInstallPrompt]=useState<any>(null);
   useEffect(()=>{ localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); },[data]);
+  useEffect(()=>{ if('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js').catch(()=>{}); const handler=(e:Event)=>{e.preventDefault();setInstallPrompt(e);}; window.addEventListener('beforeinstallprompt',handler); return()=>window.removeEventListener('beforeinstallprompt',handler); },[]);
   useEffect(()=>{window.scrollTo(0,0);},[view,month,data.ready]);
   useEffect(()=>{if(!entry)return;document.body.classList.add('overflow-hidden');const close=(e:KeyboardEvent)=>{if(e.key==='Escape')setEntry(null);};window.addEventListener('keydown',close);return()=>{document.body.classList.remove('overflow-hidden');window.removeEventListener('keydown',close);};},[entry]);
   useEffect(()=>{ if(!toast)return; const t=setTimeout(()=>setToast(null),3600);return()=>clearTimeout(t);},[toast]);
@@ -412,6 +414,7 @@ function App(){
       <section className={panelClass}><h2 className="text-lg font-bold">Tus datos</h2><p className={helperClass}>Se guardan únicamente en este navegador. Exporta una copia para llevarlos a otro dispositivo.</p>
         <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={exportData}><Download size={16} /> Exportar copia</Button>
           {importButton('Importar copia o ajuste')}
+          {installPrompt && <Button variant="secondary" onClick={async () => {await installPrompt.prompt();setInstallPrompt(null);}}>Instalar aplicación</Button>}
           <Button variant="danger" onClick={reset}>Borrar datos</Button>
         </div>
       </section>
